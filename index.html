@@ -102,6 +102,15 @@ footer p{margin:0 0 6px}
   <p id="upd"></p>
   <p>Lista to Twoje „Oglądam” z Shindena, odświeżana automatycznie codziennie rano, z godzinami emisji w Japonii z harmonogramów AniList, telewizji japońskiej i Crunchyroll. Licznik zakłada emisję co tydzień; jeśli seria zrobi przerwę, popraw numer odcinka w edycji. Film Kimetsu no Yaiba: Mugen-jou pominąłem, bo nie wychodzi co tydzień.</p>
   <p>Shinden nie podaje godzin, a napisy PL wychodzą później niż emisja w Japonii. Ustaw w edycji pole „Napisy PL po ilu godzinach”, a pokażę też przybliżony czas napisów. Terminy odcinków oznaczone „AniList ✓” są sprawdzane na żywo przy każdym otwarciu strony. Obrazki i opóźnienia napisów zapisują się w tej przeglądarce.</p>
+  <div class="fa" style="margin:0 0 12px">
+    <button class="btn ghost small" type="button" id="expBtn">Kopiuj obrazki</button>
+    <button class="btn ghost small" type="button" id="impBtn">Wklej obrazki</button>
+  </div>
+  <div class="panel" id="impPanel" hidden>
+    <label>Wklej tu skopiowane obrazki (Ctrl+V)<textarea id="impTxt" rows="3" style="font:14px Manrope,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f0b08;color:var(--ink);resize:vertical"></textarea></label>
+    <div class="fa"><button class="btn small" type="button" id="impGo">Importuj</button><button class="btn ghost small" type="button" id="impX">Zamknij</button></div>
+  </div>
+  <p id="xMsg" style="color:var(--gold2)"></p>
   <button class="btn ghost small" type="button" id="resetBtn">Przywróć listę z Shindena</button>
 </footer>
 </div>
@@ -262,6 +271,28 @@ document.getElementById("list").addEventListener("click",e=>{
 });
 $("resetBtn").addEventListener("click",e=>{const b=e.target;if(b.dataset.c){const imgs={};for(const k in st.ov)if(st.ov[k].img)imgs[k]={img:st.ov[k].img};st={custom:[],ov:imgs,hidden:[]};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}items=build();render();b.textContent="Przywróć listę z Shindena";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Kliknij ponownie, aby potwierdzić"}});
 
+const pl=n=>n+" "+(n===1?"obrazek":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"obrazki":"obrazków");
+const toData=async u=>{if(okData(u))return u;const b=await fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()});return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})};
+$("expBtn").addEventListener("click",async()=>{
+  const m=$("xMsg");m.textContent="Przygotowuję obrazki…";
+  const imgs={};let n=0;
+  for(const it of items){if(it.key&&okImg(it.img)){try{const d=await toData(it.img);if(okData(d)){imgs[it.key]=d;n++}}catch(e){}}}
+  if(!n){m.textContent="Brak obrazków do skopiowania.";return}
+  const txt=JSON.stringify({emisjaObrazki:1,imgs});
+  try{await navigator.clipboard.writeText(txt);m.textContent="Skopiowano "+pl(n)+". Na drugiej stronie kliknij „Wklej obrazki” i wciśnij Ctrl+V."}
+  catch(e){$("impPanel").hidden=false;$("impTxt").value=txt;$("impTxt").select();m.textContent="Schowek zablokowany: zaznaczyłem tekst w polu poniżej, skopiuj go Ctrl+C."}
+});
+$("impBtn").addEventListener("click",()=>{$("impPanel").hidden=false;$("impTxt").value="";$("impTxt").focus()});
+$("impX").addEventListener("click",()=>{$("impPanel").hidden=true});
+$("impGo").addEventListener("click",()=>{
+  const m=$("xMsg");let j;
+  try{j=JSON.parse($("impTxt").value)}catch(e){m.textContent="To nie wygląda na skopiowane obrazki.";return}
+  if(!j||!j.imgs||typeof j.imgs!=="object"){m.textContent="To nie wygląda na skopiowane obrazki.";return}
+  let n=0;
+  for(const [k,v] of Object.entries(j.imgs)){if(!okData(v))continue;const it=items.find(x=>x.key===k);if(!it)continue;it.img=v;st.ov[k]={...(st.ov[k]||{}),img:v};n++;if(typeof syncShared==="function")syncShared(it)}
+  save();items=build();render();$("impPanel").hidden=true;
+  m.textContent=n?"Zaimportowano "+pl(n)+".":"Żaden obrazek nie pasował do tytułów na liście.";
+});
 function stamp(){const u=Date.parse(DATA.updated);$("upd").textContent=isNaN(u)?"":"Lista z Shindena zaktualizowana: "+new Intl.DateTimeFormat("pl-PL",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(u)+"."}
 render();stamp();
 let dbRef=null,assetsNs=null,canWrite=false;
