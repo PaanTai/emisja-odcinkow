@@ -294,12 +294,12 @@ async function refreshLive(){
   if(aniBusy)return;aniBusy=true;aniLast=Date.now();
   try{
     const list=(DATA.items||[]).filter(x=>x&&x.title&&x.at);
-    const q="query("+list.map((_,i)=>"$s"+i+":String").join(",")+"){"+list.map((_,i)=>"a"+i+":Media(search:$s"+i+",type:ANIME,status_in:[RELEASING,NOT_YET_RELEASED],sort:SEARCH_MATCH){episodes nextAiringEpisode{episode airingAt}}").join(" ")+"}";
+    const q="query("+list.map((_,i)=>"$s"+i+":String").join(",")+"){"+list.map((_,i)=>"a"+i+":Page(perPage:1){media(search:$s"+i+",type:ANIME,sort:SEARCH_MATCH){status episodes nextAiringEpisode{episode airingAt}}}").join(" ")+"}";
     const vars={};list.forEach((x,i)=>vars["s"+i]=x.title.split(/[:.!?]\s|\s\(/)[0].slice(0,80));
     const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:q,variables:vars})});
     const j=await r.json();if(!j||!j.data)return;
     const nl={};
-    list.forEach((x,i)=>{const m=j.data["a"+i];const n=m&&m.nextAiringEpisode;if(n&&+n.airingAt>0&&+n.episode>0)nl[x.title]={at:n.airingAt*1000,ep:+n.episode,total:+m.episodes||null}});
+    list.forEach((x,i)=>{const pg=j.data["a"+i],m=pg&&pg.media&&pg.media[0];const n=m&&/^(RELEASING|NOT_YET_RELEASED)$/.test(m.status)&&m.nextAiringEpisode;if(n&&+n.airingAt>0&&+n.episode>0)nl[x.title]={at:n.airingAt*1000,ep:+n.episode,total:+m.episodes||null}});
     live=nl;try{localStorage.setItem("anime-live-v1",JSON.stringify(live))}catch(e){}
     items=build();render();stamp();
   }catch(e){}finally{aniBusy=false}
