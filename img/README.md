@@ -18,4 +18,3 @@ Wrzuć tu pliki .jpg o nazwach jak poniżej (przycisk „Pobierz obrazek” na s
 - `tensei-shitara-ken-deshita-2.jpg` – Tensei Shitara Ken Deshita 2
 - `tougen-anki-nikko-kegon-no-taki-hen.jpg` – Tougen Anki: Nikko Kegon no Taki-hen
 - `tsuihou-sareta-cheat-fuyo-majutsushi-wa-kimama-na-second-lif.jpg` – Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru
-- `tsuihou-sareta-tensei-juukishi-wa-game-chishiki-de-musou-sur.jpg` – Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru
