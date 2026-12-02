@@ -111,6 +111,7 @@ footer p{margin:0 0 6px}
     <div class="fa"><button class="btn small" type="button" id="impGo">Importuj</button><button class="btn ghost small" type="button" id="impX">Zamknij</button></div>
   </div>
   <p id="xMsg" style="color:var(--gold2)"></p>
+  <p>Obrazki na stałe: wrzuć pliki .jpg do folderu <code>img</code> w repozytorium. Przycisk „Pobierz obrazek” przy karcie daje plik od razu z właściwą nazwą. Obrazek z tej przeglądarki ma pierwszeństwo przed plikiem z repozytorium.</p>
   <button class="btn ghost small" type="button" id="resetBtn">Przywróć listę z Shindena</button>
 </footer>
 </div>
@@ -180,6 +181,7 @@ function emblem(t,i){
   else pat=[30,55,80,105,130,155,180].map((r,k)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d9b25f" stroke-opacity="${.38-k*.04}" stroke-width="${k%3?1:2}"/>`).join("");
   return `<svg viewBox="0 0 400 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d0e"/><stop offset="1" stop-color="#0f0b08"/></linearGradient><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5dc9a"/><stop offset=".5" stop-color="#d9b25f"/><stop offset="1" stop-color="#9c7a35"/></linearGradient></defs><rect width="400" height="175" fill="url(#g${id})"/>${pat}<text x="372" y="140" text-anchor="end" font-family="Shippori Mincho,serif" font-weight="800" font-size="96" fill="url(#t${id})">${esc(ini)}</text></svg>`;
 }
+const slug=t=>String(t).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"tytul";
 function shindenUrl(it){return it.link||"https://shinden.pl/series?search="+encodeURIComponent(it.title.split(/[(–]/)[0].trim())}
 
 function render(){
@@ -189,7 +191,7 @@ function render(){
   const first=rows.find(r=>!r.n.done&&!r.n.tba);
   if(first){
     const p=parts(first.n.at-now);
-    hero.innerHTML=`${okImg(first.it.img)?`<img class="hbg" src="${esc(first.it.img)}" alt="">`:""}<p class="kick">Najbliższy odcinek</p><h2>${esc(first.it.title)}</h2>
+    hero.innerHTML=`${okImg(first.it.img)?`<img class="hbg" src="${esc(first.it.img)}" alt="">`:`<img class="hbg" src="img/${slug(first.it.key||first.it.title)}.jpg" alt="" onerror="this.remove()">`}<p class="kick">Najbliższy odcinek</p><h2>${esc(first.it.title)}</h2>
     <div class="clock">${[["d","dni"],["h","godz."],["m","min"],["s","sek"]].map(([k,l])=>`<div class="u"><b class="gt">${k==="d"?p[k]:pad(p[k])}</b><span>${l}</span></div>`).join("")}</div>
     <p class="meta">Odcinek <strong>${first.n.ep}</strong> · ${esc(rel(first.n.at,now))}, <strong>${fmtT.format(first.n.at)}</strong>${first.it.delay?` · napisy PL ok. ${fmtT.format(first.n.at+first.it.delay*H)} (${esc(rel(first.n.at+first.it.delay*H,now))})`:""}</p>`;
   }else hero.innerHTML=`<p class="kick">Brak nadchodzących odcinków</p><h2>Lista odświeży się przy następnej aktualizacji</h2>`;
@@ -198,13 +200,14 @@ function render(){
   list.innerHTML=rows.map(({it,n},i)=>{
     const soon=!n.done&&n.at-now<D;
     return `<article class="tk${soon?" soon":""}">
-      <div class="cv">${okImg(it.img)?`<img src="${esc(it.img)}" alt="">`:emblem(it.title,i)}</div>
+      <div class="cv">${okImg(it.img)?`<img src="${esc(it.img)}" alt="">`:emblem(it.title,i)+`<img src="img/${slug(it.key||it.title)}.jpg" alt="" onerror="this.remove()">`}</div>
       <h3>${esc(it.title)}</h3>
       <div class="row">${n.tba?`<span class="tag">${it.kind==="movie"?"film · część "+esc(it.ep)+(it.total?" / "+esc(it.total):""):"odc. "+esc(it.ep)}</span><span class="tag">data nieogłoszona</span>`:`<span class="tag">co ${esc(fmtW.format(n.at))} ${fmtT.format(n.at)}</span>`}${n.tba?"":n.done?`<span class="tag">zakończone</span>`:`<span class="tag">odc. ${n.ep}${it.total?" / "+esc(it.total):""}</span>`}${n.live?`<span class="tag live">odc. ${n.lastEp} właśnie wyszedł</span>`:""}${it.liveSrc?`<span class="tag" title="Termin pobrany na żywo z AniList">AniList ✓</span>`:it.chk?`<span class="tag" title="Godzina z jednego źródła, warto sprawdzić">termin do sprawdzenia</span>`:""}</div>
       ${it.seen!=null?`<div class="pl">Obejrzane: ${esc(it.seen)}${(()=>{const out=n.tba?it.seen:Math.min(n.lastEp,it.total||n.lastEp);const b=out-it.seen;return b>0?` · do nadrobienia: <strong style="color:var(--gold2)">${b}</strong>`:""})()}</div>`:""}
       ${n.tba?`<div class="cd" style="color:var(--mute)">—</div><div class="pl">${esc(it.note||"Termin zostanie dodany po ogłoszeniu.")}</div>`:n.done?`<div class="cd" style="color:var(--mute)">—</div>`:`<div class="cd gt" data-at="${n.at}">${short(n.at-now)}</div>
       <div class="pl">${esc(rel(n.at,now))}, ${fmtT.format(n.at)}${it.delay?` · napisy PL ok. +${esc(it.delay)} h`:""}</div>`}
       <div class="acts"><span style="display:flex;gap:14px;flex-wrap:wrap;margin-right:auto"><a style="margin:0" href="${esc(shindenUrl(it))}" target="_blank" rel="noopener">Shinden →</a><a style="margin:0" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.title+" anime key visual")}" target="_blank" rel="noopener">Szukaj grafiki →</a></span>
+        ${okData(it.img)?`<a class="btn ghost small" style="display:inline-flex;align-items:center;text-decoration:none;margin:0" href="${esc(it.img)}" download="${slug(it.key||it.title)}.jpg">Pobierz obrazek</a>`:""}
         <button class="btn ghost small" type="button" data-ed="${esc(it.id)}">Edytuj</button>
         <button class="btn ghost small" type="button" data-rm="${esc(it.id)}">Usuń</button></div>
     </article>`}).join("");
