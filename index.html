@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime – odliczanie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="theme-color" content="#0d0a08">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nocny, uroczysty, jak plansza zapowiedzi w kinie
+   IDEA: złoty bilet / tablica odjazdów odcinków
+   PICTURE: wielki zegar najbliższego odcinka, pod nim lista biletów
+   COLOUR and TYPE: głęboka czerń-śliwka, metaliczne złoto, jeden karmin; Shippori Mincho + Manrope
+   LAYOUT: jedna kolumna do 1100px, bilety w siatce, formularz w panelu */
+:root{color-scheme:dark;--bg:#0d0a08;--bg2:#17110c;--card:#1c150e;--line:#3a2c19;--ink:#f3e9d6;--mute:#b3a283;--gold:#d9b25f;--gold2:#f5dc9a;--gold3:#9c7a35;--red:#c8423a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a1d0e 0,transparent 60%),radial-gradient(900px 500px at -10% 20%,#1d1309 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.gt{background:linear-gradient(180deg,var(--gold2),var(--gold) 45%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:800 clamp(30px,5vw,48px)/1.05 "Shippori Mincho",serif;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;text-align:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.btn{font:700 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--gold3);background:linear-gradient(180deg,#e7c574,#b98d3d);color:#1a1208;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--line)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.hero{margin:28px 0;padding:clamp(22px,4vw,44px);border-radius:22px;border:1px solid var(--gold3);background:linear-gradient(160deg,#241a0f,#120d09 70%);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -80px -120px auto;width:340px;height:340px;border-radius:50%;border:1px solid #d9b25f33;box-shadow:0 0 0 40px #d9b25f0d,0 0 0 90px #d9b25f08}
+.kick{color:var(--gold);font-weight:700;font-size:14px;margin:0 0 6px}
+.hero h2{font:700 clamp(22px,3.4vw,34px)/1.15 "Shippori Mincho",serif;margin:0 0 4px}
+.clock{display:flex;flex-wrap:wrap;gap:clamp(10px,2.4vw,26px);margin:22px 0 14px;position:relative;z-index:1}
+.u{text-align:center}
+.u b{display:block;font:800 clamp(44px,10vw,104px)/1 "Shippori Mincho",serif;font-variant-numeric:tabular-nums}
+.u span{color:var(--mute);font-size:14px}
+.meta{color:var(--mute);font-size:15px;position:relative;z-index:1}
+.meta strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.cv{aspect-ratio:16/7;margin:-18px -18px 4px;border-radius:15px 15px 0 0;overflow:hidden;position:relative;background:#120d09;border-bottom:1px dashed var(--line)}
+.cv img,.cv svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hbg{position:absolute;inset:0 0 0 auto;width:60%;height:100%;object-fit:cover;opacity:.4;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.prev{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prev img{width:160px;aspect-ratio:16/7;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+input[type=file]{padding:10px 12px}
+.tk.soon{border-color:var(--gold3);box-shadow:0 0 0 1px #d9b25f22,0 10px 30px #00000066}
+.tk h3{font:700 19px/1.25 "Shippori Mincho",serif;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--mute);font-size:14px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.tag.live{border-color:var(--red);color:#ffb3ab}
+.cd{font:800 30px/1 "Shippori Mincho",serif;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:12px}
+.pl{font-size:14px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acts a{color:var(--gold2);font-size:14px;align-self:center;margin-right:auto}
+h2.sec{font:700 22px "Shippori Mincho",serif;margin:34px 0 14px}
+.panel{background:var(--bg2);border:1px solid var(--gold3);border-radius:18px;padding:20px;margin:0 0 24px}
+.panel[hidden]{display:none}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+input,select{font:16px Manrope,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0f0b08;color:var(--ink)}
+.f .wide{grid-column:1/-1}
+.fa{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+footer{margin-top:40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+footer p{margin:0 0 6px}
+@media(prefers-reduced-motion:no-preference){.tk.soon .cd{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{text-shadow:0 0 18px #f5dc9a66}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 class="gt">Emisja odcinków</h1>
+  </div>
+</header>
+
+<form class="panel" id="form" hidden>
+  <div class="f">
+    <label class="wide">Tytuł<input id="fTitle" required placeholder="np. Kusuriya no Hitorigoto"></label>
+    <label>Data 1. odcinka (lub dowolnego)<input id="fDate" type="date" required></label>
+    <label>Godzina (czas polski)<input id="fTime" type="time" required></label>
+    <label>Numer tego odcinka<input id="fEp" type="number" min="1" value="1"></label>
+    <label>Liczba odcinków (puste = nie wiem)<input id="fTotal" type="number" min="1"></label>
+    <label>Obejrzane odcinki<input id="fSeen" type="number" min="0"></label>
+    <label>Napisy PL po ilu godzinach<input id="fDelay" type="number" min="0" step="1" value="0"></label>
+    <label class="wide">Obrazek: wybierz plik albo wklej go tutaj (Ctrl+V)<input id="fImg" type="file" accept="image/*"></label>
+    <div class="wide prev" id="fPrev"></div>
+    <label class="wide">Link do Shindena (opcjonalnie)<input id="fLink" type="url" placeholder="https://shinden.pl/series/..."></label>
+  </div>
+  <div class="fa">
+    <button class="btn" type="submit" id="saveBtn">Zapisz</button>
+    <button class="btn ghost" type="button" id="cancelBtn">Anuluj</button>
+  </div>
+</form>
+
+<section class="hero" id="hero" aria-live="polite"></section>
+
+<h2 class="sec gt" style="text-align:center">Wszystkie tytuły</h2>
+<div class="grid" id="list"></div>
+
+<footer>
+  <p id="upd"></p>
+  <p>Lista to Twoje „Oglądam” z Shindena, odświeżana automatycznie codziennie rano, z godzinami emisji w Japonii z harmonogramów AniList, telewizji japońskiej i Crunchyroll. Licznik zakłada emisję co tydzień; jeśli seria zrobi przerwę, popraw numer odcinka w edycji. Film Kimetsu no Yaiba: Mugen-jou pominąłem, bo nie wychodzi co tydzień.</p>
+  <p>Shinden nie podaje godzin, a napisy PL wychodzą później niż emisja w Japonii. Ustaw w edycji pole „Napisy PL po ilu godzinach”, a pokażę też przybliżony czas napisów. Terminy odcinków oznaczone „AniList ✓” są sprawdzane na żywo przy każdym otwarciu strony. Obrazki i opóźnienia napisów zapisują się w tej przeglądarce.</p>
+  <button class="btn ghost small" type="button" id="resetBtn">Przywróć listę z Shindena</button>
+</footer>
+</div>
+
+<script>
+{
+const H=3600e3,D=24*H,W=7*D;
+// lista bazowa: plik data.json (aktualizowany automatycznie); FALLBACK gdy pliku nie da się wczytać
+const FALLBACK={"updated": "2026-11-30T21:20:00Z", "source": "https://shinden.pl/user/179818-elbartosa/animelist?status=Currently%252520Airing&premiere=2020_2034", "note": "at = Japanese broadcast time in UTC for episode number ep; seen = watched count on Shinden; check = schedule from one source only; at=null means no announced date (kind=movie shows part number from ep)", "items": [{"title": "Black Clover 2nd Season", "at": "2026-12-05T14:00:00Z", "ep": 10, "total": null, "seen": 9, "check": false}, {"title": "Dogulwang", "at": "2026-07-08T16:15:00Z", "ep": 1, "total": 12, "seen": 10, "check": true}, {"title": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu.", "at": "2026-10-05T12:30:00Z", "ep": 1, "total": 12, "seen": 0, "check": false}, {"title": "Gekijouban Kimetsu no Yaiba: Mugen-jou Hen", "at": null, "ep": 2, "total": 3, "seen": 1, "check": false, "kind": "movie", "note": "Część 2: data premiery nieogłoszona (najwcześniej 2027)"}, {"title": "Gensou Suikoden", "at": "2026-12-01T14:30:00Z", "ep": 9, "total": 23, "seen": 0, "check": false}, {"title": "Hyouken no Majutsushi ga Sekai wo Suberu II", "at": "2026-12-03T16:28:00Z", "ep": 9, "total": null, "seen": 2, "check": true}, {"title": "Kashita Maryoku wa \"Revo Barai\" de Kyousei Choushuu", "at": "2026-10-03T16:30:00Z", "ep": 1, "total": null, "seen": 7, "check": false}, {"title": "Kyouran Reijou Nia Liston", "at": "2026-12-01T12:25:00Z", "ep": 9, "total": 25, "seen": 7, "check": false}, {"title": "Psyren", "at": "2026-12-07T14:00:00Z", "ep": 7, "total": 12, "seen": 4, "check": false}, {"title": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku", "at": "2026-10-11T14:30:00Z", "ep": 1, "total": null, "seen": 5, "check": false}, {"title": "Shuiro no Kamen", "at": "2026-10-10T08:30:00Z", "ep": 1, "total": 12, "seen": 0, "check": false}, {"title": "Tempal: Item no Chikara", "at": "2026-12-04T13:30:00Z", "ep": 9, "total": null, "seen": 0, "check": true}, {"title": "Tensei Goblin dakedo Shitsumon Aru?", "at": "2026-12-07T13:00:00Z", "ep": 10, "total": null, "seen": 6, "check": false}, {"title": "Tensei Shitara Ken Deshita 2", "at": "2026-12-02T15:30:00Z", "ep": 10, "total": 12, "seen": 2, "check": true}, {"title": "Tougen Anki: Nikko Kegon no Taki-hen", "at": "2026-12-04T14:30:00Z", "ep": 10, "total": 12, "seen": 0, "check": false}, {"title": "Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru", "at": "2026-12-01T15:00:00Z", "ep": 9, "total": null, "seen": 0, "check": true}, {"title": "Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru", "at": "2026-07-02T15:26:00Z", "ep": 1, "total": 26, "seen": 21, "check": false}]};
+let DATA=FALLBACK;
+const KEY="anime-timer-v3";
+// st.ov[tytuł] = Twoje dodatki (img, delay, link) + ręczne poprawki terminu ważne do następnej aktualizacji listy
+let st={custom:[],ov:{},hidden:[]};
+let shared={};
+let live={};try{live=JSON.parse(localStorage.getItem("anime-live-v1"))||{}}catch(e){}// wspólne ustawienia z bazy strony (wszystkie urządzenia)
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==="object")st={custom:Array.isArray(v.custom)?v.custom:[],ov:v.ov&&typeof v.ov==="object"?v.ov:{},hidden:Array.isArray(v.hidden)?v.hidden:[]}}catch(e){}
+try{const old=JSON.parse(localStorage.getItem("anime-timer-v2"));if(Array.isArray(old)&&!localStorage.getItem(KEY)){for(const o of old){if(String(o.id).startsWith("u"))st.custom.push(o);else st.ov[o.title]={img:o.img,delay:o.delay,link:o.link}}}}catch(e){}
+function build(){
+  const base=(DATA.items||[]).filter(x=>x&&x.title&&!st.hidden.includes(x.title)).map(x=>{
+    const o=st.ov[x.title]||{},sh=shared[x.title]||{};
+    const r={id:"b:"+x.title,key:x.title,title:x.title,anchor:x.at?Date.parse(x.at):NaN,tba:!x.at,kind:x.kind||"",note:x.note||"",ep:+x.ep||1,total:x.total||null,seen:x.seen??null,chk:!!x.check,delay:sh.delay??o.delay??0,link:sh.link??o.link??"",img:("img" in sh)?(sh.img||undefined):o.img};
+    const L=live[x.title];
+    if(!r.tba&&L&&L.at>Date.now()-W){r.anchor=L.at;r.ep=L.ep;if(L.total)r.total=L.total;r.chk=false;r.liveSrc=true}
+    if(!r.tba&&o.edited&&o.edited===DATA.updated)Object.assign(r,{title:o.title||r.title,anchor:o.anchor,ep:o.ep,total:o.total,seen:o.seen,chk:false});
+    return r}).filter(r=>r.tba||!isNaN(r.anchor));
+  return base.concat(st.custom.filter(c=>c&&!isNaN(c.anchor)));
+}
+let items=build();
+const save=()=>{
+  st.custom=items.filter(x=>String(x.id).startsWith("u"));
+  for(const x of items)if(x.key){const o=st.ov[x.key]||{};st.ov[x.key]={...o,img:x.img,delay:x.delay,link:x.link,...(x.edited?{edited:DATA.updated,title:x.title,anchor:x.anchor,ep:x.ep,total:x.total,seen:x.seen}:{})}}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+};
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDay=new Intl.DateTimeFormat("pl-PL",{weekday:"long",day:"numeric",month:"long"});
+const fmtT=new Intl.DateTimeFormat("pl-PL",{hour:"2-digit",minute:"2-digit"});
+const fmtW=new Intl.DateTimeFormat("pl-PL",{weekday:"long"});
+
+function next(it,now){
+  if(it.tba)return{ep:it.ep,at:Infinity,done:false,tba:true,live:false,lastEp:it.ep-1};
+  // weekly from anchor; anchor = episode it.ep
+  const k=Math.max(0,Math.ceil((now-it.anchor)/W));
+  const ep=it.ep+k;
+  const done=it.total&&ep>it.total;
+  const at=it.anchor+k*W;
+  const live=now-(at-W)<30*60e3&&k>0&&!(it.total&&ep-1>it.total);
+  return{ep,at,done,live,lastEp:ep-1};
+}
+const pad=n=>String(n).padStart(2,"0");
+function parts(ms){ms=Math.max(0,ms);return{d:Math.floor(ms/D),h:Math.floor(ms%D/H),m:Math.floor(ms%H/60e3),s:Math.floor(ms%60e3/1e3)}}
+function short(ms){const p=parts(ms);return(p.d?p.d+"d ":"")+pad(p.h)+":"+pad(p.m)+":"+pad(p.s)}
+function rel(at,now){
+  const a=new Date(at),n=new Date(now),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const dd=Math.round((day(a)-day(n))/D);
+  return dd===0?"dziś":dd===1?"jutro":fmtDay.format(a);
+}
+const okData=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
+const okImg=s=>okData(s)||(typeof s==="string"&&(/^\/_blob\/[^\s"'<>]+$/.test(s)||/^https:\/\/[^\s"'<>]+$/.test(s)));
+function emblem(t,i){
+  let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
+  const ini=t.replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+  const id="e"+i,v=h%3,cx=60+h%200,cy=20+(h>>3)%100;
+  let pat="";
+  if(v===0)pat=`<pattern id="${id}" width="40" height="20" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9b25f" stroke-opacity=".32">${[18,12,6].map(r=>`<path d="M${20-r} 20a${r} ${r} 0 0 1 ${2*r} 0M${-r} 10a${r} ${r} 0 0 1 ${2*r} 0M${40-r} 10a${r} ${r} 0 0 1 ${2*r} 0"/>`).join("")}</g></pattern><rect width="400" height="175" fill="url(#${id})"/>`;
+  else if(v===1)pat=Array.from({length:36},(_,k)=>{const a=k*Math.PI/18+(h%10)/10;return`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(a)*420).toFixed(1)}" y2="${(cy+Math.sin(a)*420).toFixed(1)}" stroke="#d9b25f" stroke-opacity="${k%2?.12:.3}"/>`}).join("");
+  else pat=[30,55,80,105,130,155,180].map((r,k)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d9b25f" stroke-opacity="${.38-k*.04}" stroke-width="${k%3?1:2}"/>`).join("");
+  return `<svg viewBox="0 0 400 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d0e"/><stop offset="1" stop-color="#0f0b08"/></linearGradient><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5dc9a"/><stop offset=".5" stop-color="#d9b25f"/><stop offset="1" stop-color="#9c7a35"/></linearGradient></defs><rect width="400" height="175" fill="url(#g${id})"/>${pat}<text x="372" y="140" text-anchor="end" font-family="Shippori Mincho,serif" font-weight="800" font-size="96" fill="url(#t${id})">${esc(ini)}</text></svg>`;
+}
+function shindenUrl(it){return it.link||"https://shinden.pl/series?search="+encodeURIComponent(it.title.split(/[(–]/)[0].trim())}
+
+function render(){
+  const now=Date.now();
+  const rows=items.map(it=>({it,n:next(it,now)})).sort((a,b)=>(a.n.done-b.n.done)||((a.n.tba||0)-(b.n.tba||0))||(a.n.at-b.n.at));
+  const hero=document.getElementById("hero");
+  const first=rows.find(r=>!r.n.done&&!r.n.tba);
+  if(first){
+    const p=parts(first.n.at-now);
+    hero.innerHTML=`${okImg(first.it.img)?`<img class="hbg" src="${esc(first.it.img)}" alt="">`:""}<p class="kick">Najbliższy odcinek</p><h2>${esc(first.it.title)}</h2>
+    <div class="clock">${[["d","dni"],["h","godz."],["m","min"],["s","sek"]].map(([k,l])=>`<div class="u"><b class="gt">${k==="d"?p[k]:pad(p[k])}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="meta">Odcinek <strong>${first.n.ep}</strong> · ${esc(rel(first.n.at,now))}, <strong>${fmtT.format(first.n.at)}</strong>${first.it.delay?` · napisy PL ok. ${fmtT.format(first.n.at+first.it.delay*H)} (${esc(rel(first.n.at+first.it.delay*H,now))})`:""}</p>`;
+  }else hero.innerHTML=`<p class="kick">Brak nadchodzących odcinków</p><h2>Lista odświeży się przy następnej aktualizacji</h2>`;
+  const list=document.getElementById("list");
+  if(!rows.length){list.innerHTML=`<div class="empty">Brak tytułów na liście „Oglądam”.</div>`;return}
+  list.innerHTML=rows.map(({it,n},i)=>{
+    const soon=!n.done&&n.at-now<D;
+    return `<article class="tk${soon?" soon":""}">
+      <div class="cv">${okImg(it.img)?`<img src="${esc(it.img)}" alt="">`:emblem(it.title,i)}</div>
+      <h3>${esc(it.title)}</h3>
+      <div class="row">${n.tba?`<span class="tag">${it.kind==="movie"?"film · część "+esc(it.ep)+(it.total?" / "+esc(it.total):""):"odc. "+esc(it.ep)}</span><span class="tag">data nieogłoszona</span>`:`<span class="tag">co ${esc(fmtW.format(n.at))} ${fmtT.format(n.at)}</span>`}${n.tba?"":n.done?`<span class="tag">zakończone</span>`:`<span class="tag">odc. ${n.ep}${it.total?" / "+esc(it.total):""}</span>`}${n.live?`<span class="tag live">odc. ${n.lastEp} właśnie wyszedł</span>`:""}${it.liveSrc?`<span class="tag" title="Termin pobrany na żywo z AniList">AniList ✓</span>`:it.chk?`<span class="tag" title="Godzina z jednego źródła, warto sprawdzić">termin do sprawdzenia</span>`:""}</div>
+      ${it.seen!=null?`<div class="pl">Obejrzane: ${esc(it.seen)}${(()=>{const out=n.tba?it.seen:Math.min(n.lastEp,it.total||n.lastEp);const b=out-it.seen;return b>0?` · do nadrobienia: <strong style="color:var(--gold2)">${b}</strong>`:""})()}</div>`:""}
+      ${n.tba?`<div class="cd" style="color:var(--mute)">—</div><div class="pl">${esc(it.note||"Termin zostanie dodany po ogłoszeniu.")}</div>`:n.done?`<div class="cd" style="color:var(--mute)">—</div>`:`<div class="cd gt" data-at="${n.at}">${short(n.at-now)}</div>
+      <div class="pl">${esc(rel(n.at,now))}, ${fmtT.format(n.at)}${it.delay?` · napisy PL ok. +${esc(it.delay)} h`:""}</div>`}
+      <div class="acts"><span style="display:flex;gap:14px;flex-wrap:wrap;margin-right:auto"><a style="margin:0" href="${esc(shindenUrl(it))}" target="_blank" rel="noopener">Shinden →</a><a style="margin:0" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it.title+" anime key visual")}" target="_blank" rel="noopener">Szukaj grafiki →</a></span>
+        <button class="btn ghost small" type="button" data-ed="${esc(it.id)}">Edytuj</button>
+        <button class="btn ghost small" type="button" data-rm="${esc(it.id)}">Usuń</button></div>
+    </article>`}).join("");
+}
+function tick(){
+  const now=Date.now();
+  let resort=false;
+  document.querySelectorAll(".cd[data-at]").forEach(el=>{const at=+el.dataset.at;if(at<=now)resort=true;else el.textContent=short(at-now)});
+  const hb=document.querySelectorAll("#hero .u b");
+  if(hb.length){const r=items.map(it=>next(it,now)).filter(n=>!n.done&&!n.tba).sort((a,b)=>a.at-b.at)[0];if(r){const p=parts(r.at-now);[p.d,pad(p.h),pad(p.m),pad(p.s)].forEach((v,i)=>hb[i].textContent=v)}}
+  if(resort){render();if(Date.now()-aniLast>60e3)setTimeout(refreshLive,90e3)}
+}
+
+// form
+const form=document.getElementById("form"),$=id=>document.getElementById(id);
+let editing=null,pendingImg;
+function showPrev(src){
+  const p=$("fPrev");
+  p.innerHTML=okImg(src)?`<img src="${esc(src)}" alt="Podgląd"><button class="btn ghost small" type="button" id="fImgDel">Usuń obrazek</button>`:"";
+  const d=$("fImgDel");if(d)d.addEventListener("click",()=>{pendingImg=null;$("fImg").value="";showPrev(null)});
+}
+async function toThumb(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  try{await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+    const s=Math.min(1,640/img.naturalWidth),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+  finally{URL.revokeObjectURL(url)}
+}
+async function takeFile(f){if(!f||!/^image\//.test(f.type))return;try{pendingImg=await toThumb(f);showPrev(pendingImg)}catch(e){$("fPrev").textContent="Nie udało się wczytać tego obrazka."}}
+$("fImg").addEventListener("change",e=>takeFile(e.target.files[0]));
+form.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();takeFile(f)}});
+function openForm(it){
+  editing=it?it.id:null;
+  form.hidden=false;pendingImg=undefined;$("fImg").value="";showPrev(it&&it.img);
+  const now=Date.now();
+  if(it){
+    const n=next(it,now),d=new Date(n.tba?now:n.at);
+    $("fTitle").value=it.title;
+    $("fDate").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    $("fTime").value=pad(d.getHours())+":"+pad(d.getMinutes());
+    $("fEp").value=n.ep;$("fTotal").value=it.total||"";$("fSeen").value=it.seen??"";$("fDelay").value=it.delay||0;$("fLink").value=it.link||"";
+  }else{form.reset();$("fEp").value=1;$("fDelay").value=0}
+  $("saveBtn").textContent=it?"Zapisz zmiany":"Dodaj";
+  $("fTitle").focus();form.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cancelBtn").addEventListener("click",()=>{form.hidden=true});
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const [y,mo,da]=$("fDate").value.split("-").map(Number),[hh,mm]=$("fTime").value.split(":").map(Number);
+  const rec={title:$("fTitle").value.trim(),anchor:new Date(y,mo-1,da,hh,mm).getTime(),ep:Math.max(1,+$("fEp").value||1),
+    total:+$("fTotal").value||null,seen:$("fSeen").value===""?null:Math.max(0,+$("fSeen").value),chk:false,delay:Math.max(0,+$("fDelay").value||0),link:/^https?:\/\//.test($("fLink").value)?$("fLink").value.trim():""};
+  if(!rec.title||isNaN(rec.anchor))return;
+  if(pendingImg!==undefined)rec.img=pendingImg;
+  if(editing){const i=items.findIndex(x=>x.id===editing);if(i>=0)items[i]={...items[i],...rec,edited:true}}
+  else items.push({id:"u"+Date.now(),...rec});
+  save();form.hidden=true;render();
+  if(editing){const it=items.find(x=>x.id===editing);if(it)syncShared(it)}
+});
+document.getElementById("list").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-ed]"),rm=e.target.closest("[data-rm]");
+  if(ed)openForm(items.find(x=>x.id===ed.dataset.ed));
+  if(rm){const b=rm;if(b.dataset.c){const it=items.find(x=>x.id===b.dataset.rm);if(it&&it.key&&!st.hidden.includes(it.key))st.hidden.push(it.key);items=items.filter(x=>x.id!==b.dataset.rm);save();render()}else{b.dataset.c=1;b.textContent="Na pewno?";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent="Usuń"}},3000)}}
+});
+$("resetBtn").addEventListener("click",e=>{const b=e.target;if(b.dataset.c){const imgs={};for(const k in st.ov)if(st.ov[k].img)imgs[k]={img:st.ov[k].img};st={custom:[],ov:imgs,hidden:[]};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}items=build();render();b.textContent="Przywróć listę z Shindena";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Kliknij ponownie, aby potwierdzić"}});
+
+function stamp(){const u=Date.parse(DATA.updated);$("upd").textContent=isNaN(u)?"":"Lista z Shindena zaktualizowana: "+new Intl.DateTimeFormat("pl-PL",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(u)+"."}
+render();stamp();
+let dbRef=null,assetsNs=null,canWrite=false;
+const docId=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return"t"+h.toString(16)};
+function dataToBlob(u){const [m,b]=u.split(",");const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m.slice(5,m.indexOf(";"))})}
+async function syncShared(it){
+  if(!dbRef||!canWrite||!it.key)return;
+  try{
+    let img=it.img;
+    if(okData(img)){if(!assetsNs)return;const r=await assetsNs.upload(dataToBlob(img));img=r.url||("/_blob/"+r.id)}
+    await dbRef.collection("titles").doc(docId(it.key)).set({title:it.key,img:okImg(img)?img:null,delay:+it.delay||0,link:it.link||""});
+    if(st.ov[it.key])delete st.ov[it.key].img;save();
+  }catch(e){$("upd").textContent="Nie udało się zapisać obrazka w chmurze ("+(e&&e.code||"błąd")+"). Zostaje na tym urządzeniu."}
+}
+(async()=>{
+  if(!(window.claude&&window.claude.use))return;
+  const db=await window.claude.use("db");if(!db)return;dbRef=db;
+  try{const u=await window.claude.use("user");canWrite=u?(await u.can("data.write"))!==false:true}catch(e){canWrite=true}
+  try{assetsNs=await window.claude.use("assets")}catch(e){}
+  let migrated=false;
+  db.collection("titles").onSnapshot(snap=>{
+    const m={};for(const d of snap.docs){const v=d.data();if(v&&typeof v.title==="string")m[v.title]={img:okImg(v.img)?v.img:null,delay:+v.delay||0,link:typeof v.link==="string"&&/^https:\/\//.test(v.link)?v.link:""}}
+    shared=m;items=build();render();
+    if(!migrated&&!snap.metadata.fromCache&&canWrite){migrated=true;(async()=>{for(const it of items){const o=st.ov[it.key];if(it.key&&o&&(okData(o.img)||o.delay||o.link)&&!shared[it.key]){await syncShared({...it,img:okData(o.img)?o.img:it.img,delay:o.delay||it.delay,link:o.link||it.link})}}})()}
+  },()=>{});
+})();
+setInterval(tick,1000);
+let aniBusy=false,aniLast=0;
+async function refreshLive(){
+  if(aniBusy)return;aniBusy=true;aniLast=Date.now();
+  try{
+    const list=(DATA.items||[]).filter(x=>x&&x.title&&x.at);
+    const q="query("+list.map((_,i)=>"$s"+i+":String").join(",")+"){"+list.map((_,i)=>"a"+i+":Media(search:$s"+i+",type:ANIME,status_in:[RELEASING,NOT_YET_RELEASED],sort:SEARCH_MATCH){episodes nextAiringEpisode{episode airingAt}}").join(" ")+"}";
+    const vars={};list.forEach((x,i)=>vars["s"+i]=x.title.split(/[:.!?]\s|\s\(/)[0].slice(0,80));
+    const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:q,variables:vars})});
+    const j=await r.json();if(!j||!j.data)return;
+    const nl={};
+    list.forEach((x,i)=>{const m=j.data["a"+i];const n=m&&m.nextAiringEpisode;if(n&&+n.airingAt>0&&+n.episode>0)nl[x.title]={at:n.airingAt*1000,ep:+n.episode,total:+m.episodes||null}});
+    live=nl;try{localStorage.setItem("anime-live-v1",JSON.stringify(live))}catch(e){}
+    items=build();render();stamp();
+  }catch(e){}finally{aniBusy=false}
+}
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.items)&&d.updated!==DATA.updated){DATA=d;items=build();render();stamp()}}).catch(()=>{}).finally(refreshLive);
+setInterval(()=>{if(Date.now()-aniLast>30*60e3)refreshLive()},60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-aniLast>5*60e3){refreshLive();fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.items)&&d.updated!==DATA.updated){DATA=d;items=build();render();stamp()}}).catch(()=>{})}});
+}
+</script>
+</body>
+</html>

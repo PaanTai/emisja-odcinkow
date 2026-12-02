@@ -1,0 +1,145 @@
+{
+ "updated": "2026-11-30T21:20:00Z",
+ "source": "https://shinden.pl/user/179818-elbartosa/animelist?status=Currently%252520Airing&premiere=2020_2034",
+ "note": "at = Japanese broadcast time in UTC for episode number ep; seen = watched count on Shinden; check = schedule from one source only; at=null means no announced date (kind=movie shows part number from ep)",
+ "items": [
+  {
+   "title": "Black Clover 2nd Season",
+   "at": "2026-12-05T14:00:00Z",
+   "ep": 10,
+   "total": null,
+   "seen": 9,
+   "check": false
+  },
+  {
+   "title": "Dogulwang",
+   "at": "2026-07-08T16:15:00Z",
+   "ep": 1,
+   "total": 12,
+   "seen": 10,
+   "check": true
+  },
+  {
+   "title": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu.",
+   "at": "2026-10-05T12:30:00Z",
+   "ep": 1,
+   "total": 12,
+   "seen": 0,
+   "check": false
+  },
+  {
+   "title": "Gekijouban Kimetsu no Yaiba: Mugen-jou Hen",
+   "at": null,
+   "ep": 2,
+   "total": 3,
+   "seen": 1,
+   "check": false,
+   "kind": "movie",
+   "note": "Część 2: data premiery nieogłoszona (najwcześniej 2027)"
+  },
+  {
+   "title": "Gensou Suikoden",
+   "at": "2026-12-01T14:30:00Z",
+   "ep": 9,
+   "total": 23,
+   "seen": 0,
+   "check": false
+  },
+  {
+   "title": "Hyouken no Majutsushi ga Sekai wo Suberu II",
+   "at": "2026-12-03T16:28:00Z",
+   "ep": 9,
+   "total": null,
+   "seen": 2,
+   "check": true
+  },
+  {
+   "title": "Kashita Maryoku wa \"Revo Barai\" de Kyousei Choushuu",
+   "at": "2026-10-03T16:30:00Z",
+   "ep": 1,
+   "total": null,
+   "seen": 7,
+   "check": false
+  },
+  {
+   "title": "Kyouran Reijou Nia Liston",
+   "at": "2026-12-01T12:25:00Z",
+   "ep": 9,
+   "total": 25,
+   "seen": 7,
+   "check": false
+  },
+  {
+   "title": "Psyren",
+   "at": "2026-12-07T14:00:00Z",
+   "ep": 7,
+   "total": 12,
+   "seen": 4,
+   "check": false
+  },
+  {
+   "title": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+   "at": "2026-10-11T14:30:00Z",
+   "ep": 1,
+   "total": null,
+   "seen": 5,
+   "check": false
+  },
+  {
+   "title": "Shuiro no Kamen",
+   "at": "2026-10-10T08:30:00Z",
+   "ep": 1,
+   "total": 12,
+   "seen": 0,
+   "check": false
+  },
+  {
+   "title": "Tempal: Item no Chikara",
+   "at": "2026-12-04T13:30:00Z",
+   "ep": 9,
+   "total": null,
+   "seen": 0,
+   "check": true
+  },
+  {
+   "title": "Tensei Goblin dakedo Shitsumon Aru?",
+   "at": "2026-12-07T13:00:00Z",
+   "ep": 10,
+   "total": null,
+   "seen": 6,
+   "check": false
+  },
+  {
+   "title": "Tensei Shitara Ken Deshita 2",
+   "at": "2026-12-02T15:30:00Z",
+   "ep": 10,
+   "total": 12,
+   "seen": 2,
+   "check": true
+  },
+  {
+   "title": "Tougen Anki: Nikko Kegon no Taki-hen",
+   "at": "2026-12-04T14:30:00Z",
+   "ep": 10,
+   "total": 12,
+   "seen": 0,
+   "check": false
+  },
+  {
+   "title": "Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru",
+   "at": "2026-12-01T15:00:00Z",
+   "ep": 9,
+   "total": null,
+   "seen": 0,
+   "check": true
+  },
+  {
+   "title": "Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru",
+   "at": "2026-07-02T15:26:00Z",
+   "ep": 1,
+   "total": 26,
+   "seen": 21,
+   "check": false
+  }
+ ]
+}
